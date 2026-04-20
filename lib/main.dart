@@ -3,8 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'config/theme.dart';
-import 'views/home_screen.dart';
-import 'providers/service_providers.dart';
+import 'views/splash_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -19,40 +18,8 @@ void main() async {
   runApp(const ProviderScope(child: MyApp()));
 }
 
-class MyApp extends ConsumerStatefulWidget {
+class MyApp extends StatelessWidget {
   const MyApp({super.key});
-
-  @override
-  ConsumerState<MyApp> createState() => _MyAppState();
-}
-
-class _MyAppState extends ConsumerState<MyApp> {
-  bool _isInitialized = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _initializeApp();
-  }
-
-  Future<void> _initializeApp() async {
-    try {
-      final databaseService = ref.read(databaseServiceProvider);
-      await databaseService.initialize();
-
-      final iaService = ref.read(iaServiceProvider);
-      await iaService.initialize();
-
-      setState(() {
-        _isInitialized = true;
-      });
-    } catch (e) {
-      debugPrint('Erreur d\'initialisation: $e');
-      setState(() {
-        _isInitialized = true;
-      });
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -62,26 +29,7 @@ class _MyAppState extends ConsumerState<MyApp> {
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
       themeMode: ThemeMode.light,
-      home: _isInitialized
-          ? const HomeScreen()
-          : const Scaffold(
-              body: Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    CircularProgressIndicator(),
-                    SizedBox(height: 24),
-                    Text(
-                      'Initialisation de BTP Diagnoz...',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+      home: const SplashScreen(),
     );
   }
 }

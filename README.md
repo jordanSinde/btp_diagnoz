@@ -62,23 +62,40 @@ lib/
 ### Prérequis
 - Flutter SDK 3.10 ou supérieur
 - Dart SDK 3.10 ou supérieur
+- Android SDK avec NDK version 27.0.12077973 (pour Android)
 
-### Étapes
+### ⚡ Installation rapide
+
+**Utilisez le Makefile pour tout automatiser :**
+```bash
+make setup
+```
+
+Cette commande va :
+- Installer toutes les dépendances
+- Appliquer les corrections nécessaires pour isar_flutter_libs
+- Configurer le projet pour le build
+
+### 📖 Installation manuelle
 
 1. **Cloner le projet**
 ```bash
 cd btp_diagnoz
 ```
 
-2. **Installer les dépendances**
+2. **Installer les dépendances avec corrections automatiques**
 ```bash
-flutter pub get
+./scripts/pub_get.sh
+# OU
+make get
 ```
 
 3. **Générer les fichiers de code**
 ```bash
 flutter pub run build_runner build --delete-conflicting-outputs
 ```
+
+> **Note :** N'utilisez jamais `flutter pub get` directement, utilisez toujours `./scripts/pub_get.sh` ou `make get` pour appliquer automatiquement les corrections nécessaires.
 
 4. **Configuration des permissions**
 
@@ -103,6 +120,8 @@ flutter pub run build_runner build --delete-conflicting-outputs
 
 5. **Lancer l'application**
 ```bash
+make run
+# OU
 flutter run
 ```
 
@@ -155,20 +174,52 @@ Pour activer l'analyse IA réelle :
 
 ## Build de production
 
-### Android APK
+> **⚠️ Important :** Consultez le [BUILD_GUIDE.md](BUILD_GUIDE.md) pour des instructions détaillées sur les problèmes de build et leurs solutions.
+
+### Android APK (Recommandé)
 ```bash
-flutter build apk --release
+make build-apk
+# OU
+./scripts/build_apk.sh
 ```
 
 ### Android App Bundle (Google Play)
 ```bash
-flutter build appbundle --release
+make build-appbundle
 ```
 
 ### iOS
 ```bash
 flutter build ios --release
 ```
+
+### Commandes disponibles
+
+Utilisez `make help` pour voir toutes les commandes :
+```bash
+make help
+```
+
+### 🔧 Résolution des problèmes de build
+
+Si vous rencontrez des erreurs lors du build :
+
+1. **Erreur avec isar_flutter_libs**
+   ```bash
+   make fix-isar
+   ```
+
+2. **Erreur NDK Clang**
+   - Utilisez toujours `make build-apk` au lieu de `flutter build apk`
+
+3. **Nettoyer et reconstruire**
+   ```bash
+   make clean
+   make setup
+   make build-apk
+   ```
+
+📖 Voir le [BUILD_GUIDE.md](BUILD_GUIDE.md) pour plus de détails.
 
 ## Tests
 
