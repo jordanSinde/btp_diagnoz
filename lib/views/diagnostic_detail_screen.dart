@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../models/diagnostic.dart';
 import '../models/pathologie.dart';
 import '../providers/diagnostic_provider.dart';
@@ -10,44 +11,68 @@ import 'report_screen.dart';
 
 class DiagnosticDetailScreen extends ConsumerWidget {
   final Diagnostic diagnostic;
-
   const DiagnosticDetailScreen({super.key, required this.diagnostic});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final color = Color(
-      int.parse(diagnostic.niveauGravite.colorHex.substring(1), radix: 16) +
-          0xFF000000,
-    );
-
     return Scaffold(
+      backgroundColor: Colors.white,
       appBar: AppBar(
-        title: const Text('Détails du diagnostic'),
+        backgroundColor: Colors.white,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(
+            Icons.arrow_back_ios_new,
+            size: 20,
+            color: Colors.black,
+          ),
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: Text(
+          'DÉTAILS DU DOSSIER',
+          style: GoogleFonts.inter(
+            fontSize: 12,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 1.5,
+          ),
+        ),
         centerTitle: true,
         actions: [
           IconButton(
-            icon: const Icon(Icons.delete),
+            icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
             onPressed: () => _confirmDelete(context, ref),
           ),
         ],
       ),
       body: SingleChildScrollView(
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildImageSection(),
-            _buildInfoSection(context, color),
-            _buildLocationSection(context),
-            _buildActionsSection(context),
+            _buildHeroImage(),
+            _buildHeaderSection(),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 24),
+              child: Divider(height: 1),
+            ),
+            _buildMetadataGrid(),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 24),
+              child: Divider(height: 1),
+            ),
+            _buildDescriptionSection(),
+            const SizedBox(height: 100), // Espace pour le bouton flottant
           ],
         ),
       ),
+      bottomSheet: _buildBottomActions(context),
     );
   }
 
-  Widget _buildImageSection() {
-    return SizedBox(
-      height: 300,
+  Widget _buildHeroImage() {
+    return Container(
+      height: 320,
+      width: double.infinity,
+      decoration: BoxDecoration(color: Colors.grey[100]),
       child: Hero(
         tag: 'diagnostic_${diagnostic.id}',
         child: Image.file(File(diagnostic.imagePath), fit: BoxFit.cover),
@@ -55,158 +80,146 @@ class DiagnosticDetailScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildInfoSection(BuildContext context, Color color) {
-    final dateFormat = DateFormat('EEEE dd MMMM yyyy à HH:mm', 'fr_FR');
-
-    return Container(
+  Widget _buildHeaderSection() {
+    return Padding(
       padding: const EdgeInsets.all(24),
-      color: color.withOpacity(0.1),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(_getPathologyIcon(), size: 64, color: color),
-          const SizedBox(height: 16),
-          Text(
-            diagnostic.typePathologie.displayName,
-            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-              color: color,
-            ),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 8),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-            decoration: BoxDecoration(
-              color: color,
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Text(
-              diagnostic.niveauGravite.displayName,
-              style: const TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.bold,
-                fontSize: 16,
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF1A237E),
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                child: Text(
+                  'ID: #${diagnostic.id.toString().padLeft(8, '0')}',
+                  style: GoogleFonts.inter(
+                    color: Colors.white,
+                    fontSize: 10,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ),
+              const SizedBox(width: 8),
+              _buildSeverityBadge(),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Text(
+            diagnostic.typePathologie.displayName.toUpperCase(),
+            style: GoogleFonts.inter(
+              fontSize: 24,
+              fontWeight: FontWeight.w900,
+              color: const Color(0xFF1A1A1A),
             ),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            diagnostic.typePathologie.description,
-            style: TextStyle(color: Colors.grey[700], fontSize: 15),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 16),
-          Text(
-            dateFormat.format(diagnostic.dateCreation),
-            style: TextStyle(color: Colors.grey[600], fontSize: 13),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildLocationSection(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Card(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  const Icon(Icons.location_on, color: Colors.red),
-                  const SizedBox(width: 8),
-                  Text(
-                    'Localisation',
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              _buildInfoRow('Ville', diagnostic.ville, Icons.location_city),
-              const SizedBox(height: 12),
-              _buildInfoRow(
-                'Latitude',
-                diagnostic.latitude.toStringAsFixed(6),
-                Icons.south,
-              ),
-              const SizedBox(height: 12),
-              _buildInfoRow(
-                'Longitude',
-                diagnostic.longitude.toStringAsFixed(6),
-                Icons.east,
-              ),
-              const SizedBox(height: 12),
-              _buildInfoRow(
-                'Confiance IA',
-                '${(diagnostic.confiance * 100).toStringAsFixed(1)}%',
-                Icons.psychology,
-              ),
-            ],
+  Widget _buildSeverityBadge() {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        border: Border.all(color: const Color(0xFFE0E0E0)),
+        borderRadius: BorderRadius.circular(4),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 6,
+            height: 6,
+            decoration: BoxDecoration(
+              color: _getSeverityColor(),
+              shape: BoxShape.circle,
+            ),
           ),
-        ),
+          const SizedBox(width: 6),
+          Text(
+            diagnostic.niveauGravite.displayName.toUpperCase(),
+            style: GoogleFonts.inter(
+              fontSize: 10,
+              fontWeight: FontWeight.bold,
+              color: Colors.grey[700],
+            ),
+          ),
+        ],
       ),
     );
   }
 
-  Widget _buildInfoRow(String label, String value, IconData icon) {
-    return Row(
+  Widget _buildMetadataGrid() {
+    return Padding(
+      padding: const EdgeInsets.all(24),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          _metadataItem(
+            'DATE',
+            DateFormat('dd MMM yyyy').format(diagnostic.dateCreation),
+          ),
+          _metadataItem('LOCALISATION', diagnostic.ville),
+          _metadataItem(
+            'CONFIANCE IA',
+            '${(diagnostic.confiance * 100).toStringAsFixed(1)}%',
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _metadataItem(String label, String value) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: 18, color: Colors.grey[600]),
-        const SizedBox(width: 8),
         Text(
-          '$label: ',
-          style: TextStyle(color: Colors.grey[600], fontSize: 14),
+          label,
+          style: GoogleFonts.inter(
+            fontSize: 9,
+            color: Colors.grey[500],
+            fontWeight: FontWeight.bold,
+          ),
         ),
+        const SizedBox(height: 4),
         Text(
           value,
-          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+          style: GoogleFonts.inter(
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+            color: const Color(0xFF1A1A1A),
+          ),
         ),
       ],
     );
   }
 
-  Widget _buildActionsSection(BuildContext context) {
+  Widget _buildDescriptionSection() {
     return Padding(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(24),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(
-            width: double.infinity,
-            height: 50,
-            child: ElevatedButton.icon(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) =>
-                        SolutionsScreen(diagnostic: diagnostic),
-                  ),
-                );
-              },
-              icon: const Icon(Icons.construction),
-              label: const Text('Voir les solutions'),
+          Text(
+            'DESCRIPTION TECHNIQUE',
+            style: GoogleFonts.inter(
+              fontSize: 11,
+              fontWeight: FontWeight.w800,
+              color: Colors.grey[400],
+              letterSpacing: 1.2,
             ),
           ),
           const SizedBox(height: 12),
-          SizedBox(
-            width: double.infinity,
-            height: 50,
-            child: OutlinedButton.icon(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => ReportScreen(diagnostic: diagnostic),
-                  ),
-                );
-              },
-              icon: const Icon(Icons.description),
-              label: const Text('Générer le rapport'),
+          Text(
+            diagnostic.typePathologie.description,
+            style: GoogleFonts.inter(
+              fontSize: 15,
+              color: Colors.grey[700],
+              height: 1.6,
             ),
           ),
         ],
@@ -214,18 +227,78 @@ class DiagnosticDetailScreen extends ConsumerWidget {
     );
   }
 
-  IconData _getPathologyIcon() {
-    switch (diagnostic.typePathologie) {
-      case TypePathologie.fissureStructurelle:
-        return Icons.warning;
-      case TypePathologie.humiditeAscensionnelle:
-        return Icons.water_damage;
-      case TypePathologie.corrosion:
-        return Icons.grain;
-      case TypePathologie.effritement:
-        return Icons.broken_image;
-      case TypePathologie.decollement:
-        return Icons.layers;
+  Widget _buildBottomActions(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border(top: BorderSide(color: Colors.grey[200]!)),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: OutlinedButton(
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => ReportScreen(diagnostic: diagnostic),
+                ),
+              ),
+              style: OutlinedButton.styleFrom(
+                side: const BorderSide(color: Color(0xFF1A1A1A)),
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+              child: Text(
+                'VOIR RAPPORT',
+                style: GoogleFonts.inter(
+                  fontWeight: FontWeight.bold,
+                  color: const Color(0xFF1A1A1A),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: ElevatedButton(
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => SolutionsScreen(diagnostic: diagnostic),
+                ),
+              ),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF1A237E),
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+              child: Text(
+                'SOLUTIONS',
+                style: GoogleFonts.inter(fontWeight: FontWeight.bold),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Color _getSeverityColor() {
+    switch (diagnostic.niveauGravite) {
+      case NiveauGravite.faible:
+        return Colors.green;
+      case NiveauGravite.moyen:
+        return Colors.orange;
+      case NiveauGravite.eleve:
+        return Colors.red;
+      case NiveauGravite.critique:
+        return Colors.purple;
     }
   }
 
@@ -233,14 +306,22 @@ class DiagnosticDetailScreen extends ConsumerWidget {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Supprimer le diagnostic'),
-        content: const Text(
-          'Êtes-vous sûr de vouloir supprimer ce diagnostic ? Cette action est irréversible.',
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        title: Text(
+          'SUPPRESSION',
+          style: GoogleFonts.inter(fontWeight: FontWeight.w900, fontSize: 16),
+        ),
+        content: Text(
+          'Voulez-vous supprimer définitivement ce diagnostic ?',
+          style: GoogleFonts.inter(fontSize: 14),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Annuler'),
+            child: Text(
+              'ANNULER',
+              style: GoogleFonts.inter(color: Colors.grey),
+            ),
           ),
           TextButton(
             onPressed: () async {
@@ -252,8 +333,13 @@ class DiagnosticDetailScreen extends ConsumerWidget {
                 Navigator.pop(context);
               }
             },
-            style: TextButton.styleFrom(foregroundColor: Colors.red),
-            child: const Text('Supprimer'),
+            child: Text(
+              'SUPPRIMER',
+              style: GoogleFonts.inter(
+                color: Colors.red,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           ),
         ],
       ),

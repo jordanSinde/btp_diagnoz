@@ -26,6 +26,8 @@ class Diagnostic {
 
   String? notes;
 
+  String? descriptionIA;
+
   Diagnostic();
 
   Diagnostic.create({
@@ -38,5 +40,6 @@ class Diagnostic {
     required this.ville,
     required this.confiance,
     this.notes,
+    this.descriptionIA,
   });
 }

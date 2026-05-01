@@ -2,9 +2,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../services/ia_service.dart';
 import '../services/location_service.dart';
 import '../services/database_service.dart';
+import '../services/logger_service.dart';
+
+final loggerServiceProvider = Provider<LoggerService>((ref) {
+  final service = LoggerService();
+  service.initialize();
+  return service;
+});
 
 final iaServiceProvider = Provider<IAService>((ref) {
-  final service = IAService();
+  final logger = ref.watch(loggerServiceProvider);
+  final service = IAService(logger: logger);
   ref.onDispose(() => service.dispose());
   return service;
 });

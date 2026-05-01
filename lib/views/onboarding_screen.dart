@@ -16,34 +16,33 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   int _currentPage = 0;
   final OnboardingService _onboardingService = OnboardingService();
 
+  // Palette monochrome avec une seule couleur d'accent "Corporate Blue"
+  final Color _accentColor = const Color(0xFF1A237E);
+
   final List<OnboardingPage> _pages = [
     OnboardingPage(
-      icon: Icons.camera_alt,
-      title: 'Photographiez',
+      icon: Icons.camera_outlined,
+      title: 'Collecte de Données',
       description:
-          'Prenez des photos des pathologies du bâtiment avec votre appareil photo ou importez des images existantes.',
-      color: const Color(0xFF1565C0),
+          'Capturez les pathologies sur site avec précision. Importez vos visuels haute résolution.',
     ),
     OnboardingPage(
-      icon: Icons.analytics,
-      title: 'Analysez',
+      icon: Icons.biotech_outlined,
+      title: 'Analyse Prédictive',
       description:
-          'Notre intelligence artificielle analyse automatiquement les images pour identifier les pathologies du bâtiment.',
-      color: const Color(0xFF00897B),
+          'Notre moteur IA traite les structures pour identifier les désordres du bâtiment.',
     ),
     OnboardingPage(
-      icon: Icons.build_circle,
-      title: 'Obtenez des solutions',
+      icon: Icons.assignment_outlined,
+      title: 'Expertise Technique',
       description:
-          'Recevez des recommandations de solutions adaptées et générez des rapports professionnels.',
-      color: const Color(0xFFE53935),
+          'Générez des préconisations basées sur les normes en vigueur et les diagnostics.',
     ),
     OnboardingPage(
-      icon: Icons.description,
-      title: 'Générez des rapports',
+      icon: Icons.picture_as_pdf_outlined,
+      title: 'Reporting Pro',
       description:
-          'Créez des rapports détaillés avec photos, analyses et solutions pour vos clients.',
-      color: const Color(0xFFFB8C00),
+          'Exportez des rapports d\'expertise structurés, prêts à être transmis à vos clients.',
     ),
   ];
 
@@ -62,13 +61,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     }
   }
 
-  void _skip() {
-    _pageController.animateToPage(
-      _pages.length - 1,
-      duration: const Duration(milliseconds: 400),
-      curve: Curves.easeInOut,
-    );
-  }
+  void _skip() => _pageController.animateToPage(
+    _pages.length - 1,
+    duration: const Duration(milliseconds: 400),
+    curve: Curves.easeInOut,
+  );
 
   void _next() {
     if (_currentPage < _pages.length - 1) {
@@ -90,123 +87,121 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  if (_currentPage < _pages.length - 1)
-                    TextButton(
-                      onPressed: _skip,
-                      child: Text(
-                        'Passer',
-                        style: GoogleFonts.poppins(
-                          fontSize: 16,
-                          color: Colors.grey[600],
-                        ),
+      backgroundColor: Colors.white,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        actions: [
+          if (_currentPage < _pages.length - 1)
+            TextButton(
+              onPressed: _skip,
+              child: Text(
+                'PASSER',
+                style: GoogleFonts.inter(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 1.0,
+                  color: Colors.grey[400],
+                ),
+              ),
+            ),
+        ],
+      ),
+      body: Column(
+        children: [
+          Expanded(
+            child: PageView.builder(
+              controller: _pageController,
+              onPageChanged: _onPageChanged,
+              itemCount: _pages.length,
+              itemBuilder: (context, index) => _buildPage(_pages[index]),
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 40),
+            child: Column(
+              children: [
+                SmoothPageIndicator(
+                  controller: _pageController,
+                  count: _pages.length,
+                  effect: ExpandingDotsEffect(
+                    dotWidth: 8,
+                    dotHeight: 8,
+                    activeDotColor: _accentColor,
+                    dotColor: const Color(0xFFE0E0E0),
+                    expansionFactor: 3,
+                  ),
+                ),
+                const SizedBox(height: 48),
+                SizedBox(
+                  width: double.infinity,
+                  height: 54,
+                  child: ElevatedButton(
+                    onPressed: _next,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: _accentColor,
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(
+                          8,
+                        ), // Moins arrondi = plus corporate
                       ),
                     ),
-                ],
-              ),
-            ),
-            Expanded(
-              child: PageView.builder(
-                controller: _pageController,
-                onPageChanged: _onPageChanged,
-                itemCount: _pages.length,
-                itemBuilder: (context, index) {
-                  return _buildPage(_pages[index]);
-                },
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(32.0),
-              child: Column(
-                children: [
-                  SmoothPageIndicator(
-                    controller: _pageController,
-                    count: _pages.length,
-                    effect: WormEffect(
-                      dotWidth: 12,
-                      dotHeight: 12,
-                      activeDotColor: Theme.of(context).primaryColor,
-                      dotColor: Colors.grey[300]!,
+                    child: Text(
+                      _currentPage < _pages.length - 1
+                          ? 'CONTINUER'
+                          : 'DÉMARRER',
+                      style: GoogleFonts.inter(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 1.2,
+                      ),
                     ),
                   ),
-                  const SizedBox(height: 32),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 56,
-                    child: ElevatedButton(
-                      onPressed: _next,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: _pages[_currentPage].color,
-                        foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        elevation: 0,
-                      ),
-                      child: Text(
-                        _currentPage < _pages.length - 1
-                            ? 'Suivant'
-                            : 'Commencer',
-                        style: GoogleFonts.poppins(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 
   Widget _buildPage(OnboardingPage page) {
     return Padding(
-      padding: const EdgeInsets.all(32.0),
+      padding: const EdgeInsets.symmetric(horizontal: 40),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
+          // Illustration minimaliste
           Container(
-            width: 200,
-            height: 200,
-            decoration: BoxDecoration(
-              color: page.color.withValues(alpha: 0.1),
+            padding: const EdgeInsets.all(40),
+            decoration: const BoxDecoration(
+              color: Color(0xFFF8F9FB),
               shape: BoxShape.circle,
             ),
-            child: Icon(
-              page.icon,
-              size: 100,
-              color: page.color,
-            ),
+            child: Icon(page.icon, size: 80, color: _accentColor),
           ),
-          const SizedBox(height: 48),
+          const SizedBox(height: 60),
           Text(
-            page.title,
+            page.title.toUpperCase(),
             textAlign: TextAlign.center,
-            style: GoogleFonts.poppins(
-              fontSize: 28,
-              fontWeight: FontWeight.bold,
-              color: Colors.grey[900],
+            style: GoogleFonts.inter(
+              fontSize: 20,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 1.5,
+              color: const Color(0xFF1A1A1A),
             ),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 20),
           Text(
             page.description,
             textAlign: TextAlign.center,
-            style: GoogleFonts.poppins(
-              fontSize: 16,
+            style: GoogleFonts.inter(
+              fontSize: 15,
               color: Colors.grey[600],
-              height: 1.5,
+              height: 1.6,
             ),
           ),
         ],
@@ -219,12 +214,10 @@ class OnboardingPage {
   final IconData icon;
   final String title;
   final String description;
-  final Color color;
 
   OnboardingPage({
     required this.icon,
     required this.title,
     required this.description,
-    required this.color,
   });
 }

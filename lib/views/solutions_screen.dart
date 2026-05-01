@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../models/diagnostic.dart';
 import '../models/solution.dart';
 import '../models/pathologie.dart';
@@ -8,39 +9,51 @@ import 'report_screen.dart';
 
 class SolutionsScreen extends ConsumerWidget {
   final Diagnostic diagnostic;
-
   const SolutionsScreen({super.key, required this.diagnostic});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final solutions = Solution.getSolutionsForPathologie(diagnostic.typePathologie);
+    final solutions = Solution.getSolutionsForPathologie(
+      diagnostic.typePathologie,
+    );
 
     return Scaffold(
+      backgroundColor: Colors.white,
       appBar: AppBar(
-        title: const Text('Diagnostic & Solutions'),
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.white,
+        title: Text(
+          'DIAGNOSTIC TECHNIQUE',
+          style: GoogleFonts.inter(
+            fontSize: 13,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 1.5,
+          ),
+        ),
         centerTitle: true,
         actions: [
           IconButton(
-            icon: const Icon(Icons.share),
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => ReportScreen(diagnostic: diagnostic),
-                ),
-              );
-            },
+            icon: const Icon(Icons.share_outlined, size: 20),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => ReportScreen(diagnostic: diagnostic),
+              ),
+            ),
           ),
         ],
       ),
       body: SingleChildScrollView(
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildResultHeader(context),
-            _buildDiagnosticDetails(context),
-            const Divider(height: 32),
-            _buildSolutionsSection(context, solutions),
+            _buildHeroImage(),
+            _buildMainInfo(),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 24),
+              child: Divider(height: 1),
+            ),
+            _buildSolutionsList(context, solutions),
           ],
         ),
       ),
@@ -48,171 +61,149 @@ class SolutionsScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildResultHeader(BuildContext context) {
-    final color = Color(
-      int.parse(diagnostic.niveauGravite.colorHex.substring(1), radix: 16) +
-          0xFF000000,
-    );
-
+  Widget _buildHeroImage() {
     return Container(
-      padding: const EdgeInsets.all(24),
+      height: 250,
+      width: double.infinity,
+      margin: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            color.withOpacity(0.1),
-            color.withOpacity(0.05),
-          ],
-        ),
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 20,
+            offset: const Offset(0, 10),
+          ),
+        ],
       ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: Image.file(File(diagnostic.imagePath), fit: BoxFit.cover),
+      ),
+    );
+  }
+
+  Widget _buildMainInfo() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(12),
-            child: SizedBox(
-              height: 200,
-              width: double.infinity,
-              child: Image.file(
-                File(diagnostic.imagePath),
-                fit: BoxFit.cover,
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Text(
+                  diagnostic.typePathologie.displayName.toUpperCase(),
+                  style: GoogleFonts.inter(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w900,
+                    color: const Color(0xFF1A1A1A),
+                  ),
+                ),
               ),
+              _buildBadge(),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Text(
+            diagnostic.typePathologie.description,
+            style: GoogleFonts.inter(
+              fontSize: 14,
+              color: Colors.grey[600],
+              height: 1.5,
             ),
           ),
           const SizedBox(height: 24),
-          Icon(
-            _getPathologyIcon(),
-            size: 64,
-            color: color,
+          _buildDetailGrid(),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBadge() {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: const Color(0xFF1A1A1A),
+        borderRadius: BorderRadius.circular(4),
+      ),
+      child: Text(
+        diagnostic.niveauGravite.displayName.toUpperCase(),
+        style: GoogleFonts.inter(
+          color: Colors.white,
+          fontSize: 10,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDetailGrid() {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF8F9FB),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          _infoItem('VILLES', diagnostic.ville),
+          _infoItem(
+            'CONFIANCE',
+            '${(diagnostic.confiance * 100).toStringAsFixed(1)}%',
           ),
-          const SizedBox(height: 12),
-          Text(
-            diagnostic.typePathologie.displayName,
-            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: color,
-                ),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 8),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            decoration: BoxDecoration(
-              color: color,
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Text(
-              'Gravité: ${diagnostic.niveauGravite.displayName}',
-              style: const TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.bold,
-                fontSize: 16,
-              ),
-            ),
+          _infoItem(
+            'RÉFÉRENCE',
+            '#${diagnostic.dateCreation.millisecondsSinceEpoch.toString().substring(7)}',
           ),
         ],
       ),
     );
   }
 
-  Widget _buildDiagnosticDetails(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Card(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Détails du diagnostic',
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-              ),
-              const SizedBox(height: 16),
-              _buildDetailRow(
-                Icons.info_outline,
-                'Description',
-                diagnostic.typePathologie.description,
-              ),
-              const Divider(height: 24),
-              _buildDetailRow(
-                Icons.location_on,
-                'Localisation',
-                diagnostic.ville,
-              ),
-              const Divider(height: 24),
-              _buildDetailRow(
-                Icons.verified,
-                'Confiance IA',
-                '${(diagnostic.confiance * 100).toStringAsFixed(1)}%',
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildDetailRow(IconData icon, String label, String value) {
-    return Row(
+  Widget _infoItem(String label, String value) {
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: 20, color: Colors.grey[700]),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                label,
-                style: TextStyle(
-                  color: Colors.grey[600],
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                value,
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
+        Text(
+          label,
+          style: GoogleFonts.inter(
+            fontSize: 9,
+            color: Colors.grey[500],
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          value,
+          style: GoogleFonts.inter(
+            fontSize: 13,
+            fontWeight: FontWeight.bold,
+            color: const Color(0xFF1A1A1A),
           ),
         ),
       ],
     );
   }
 
-  Widget _buildSolutionsSection(BuildContext context, List<Solution> solutions) {
+  Widget _buildSolutionsList(BuildContext context, List<Solution> solutions) {
     return Padding(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Icon(Icons.construction, color: Theme.of(context).colorScheme.primary),
-              const SizedBox(width: 8),
-              Text(
-                'Solutions Recommandées',
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
           Text(
-            'Matériaux et techniques adaptés au contexte camerounais',
-            style: TextStyle(color: Colors.grey[600]),
+            'PRÉCONISATIONS TECHNIQUES',
+            style: GoogleFonts.inter(
+              fontSize: 12,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 1.2,
+            ),
           ),
-          const SizedBox(height: 16),
-          ...solutions.map((solution) => _SolutionCard(solution: solution)),
+          const SizedBox(height: 20),
+          ...solutions.map((s) => _SolutionTile(solution: s)),
         ],
       ),
     );
@@ -220,195 +211,92 @@ class SolutionsScreen extends ConsumerWidget {
 
   Widget _buildBottomBar(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
+      padding: const EdgeInsets.all(24),
+      decoration: const BoxDecoration(
         color: Colors.white,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 10,
-            offset: const Offset(0, -5),
-          ),
-        ],
+        border: Border(top: BorderSide(color: Color(0xFFEEEEEE))),
       ),
       child: SafeArea(
-        child: ElevatedButton.icon(
-          onPressed: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => ReportScreen(diagnostic: diagnostic),
-              ),
-            );
-          },
-          icon: const Icon(Icons.description),
-          label: const Text('Générer le rapport'),
+        child: ElevatedButton(
+          onPressed: () => Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => ReportScreen(diagnostic: diagnostic),
+            ),
+          ),
           style: ElevatedButton.styleFrom(
-            minimumSize: const Size.fromHeight(50),
+            backgroundColor: const Color(0xFF1A237E),
+            foregroundColor: Colors.white,
+            minimumSize: const Size.fromHeight(56),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
+            elevation: 0,
+          ),
+          child: Text(
+            'GÉNÉRER LE RAPPORT PDF',
+            style: GoogleFonts.inter(
+              fontWeight: FontWeight.bold,
+              letterSpacing: 1.0,
+            ),
           ),
         ),
       ),
     );
   }
-
-  IconData _getPathologyIcon() {
-    switch (diagnostic.typePathologie) {
-      case TypePathologie.fissureStructurelle:
-        return Icons.warning;
-      case TypePathologie.humiditeAscensionnelle:
-        return Icons.water_damage;
-      case TypePathologie.corrosion:
-        return Icons.grain;
-      case TypePathologie.effritement:
-        return Icons.broken_image;
-      case TypePathologie.decollement:
-        return Icons.layers;
-    }
-  }
 }
 
-class _SolutionCard extends StatefulWidget {
+class _SolutionTile extends StatelessWidget {
   final Solution solution;
-
-  const _SolutionCard({required this.solution});
-
-  @override
-  State<_SolutionCard> createState() => _SolutionCardState();
-}
-
-class _SolutionCardState extends State<_SolutionCard> {
-  bool _isExpanded = false;
+  const _SolutionTile({required this.solution});
 
   @override
   Widget build(BuildContext context) {
-    return Card(
+    return Container(
       margin: const EdgeInsets.only(bottom: 16),
-      child: Column(
-        children: [
-          ListTile(
-            leading: CircleAvatar(
-              backgroundColor: Theme.of(context).colorScheme.primary.withOpacity(0.1),
-              child: Icon(
-                Icons.build_circle,
-                color: Theme.of(context).colorScheme.primary,
-              ),
-            ),
-            title: Text(
-              widget.solution.titre,
-              style: const TextStyle(fontWeight: FontWeight.bold),
-            ),
-            subtitle: Text(widget.solution.description),
-            trailing: IconButton(
-              icon: Icon(_isExpanded ? Icons.expand_less : Icons.expand_more),
-              onPressed: () {
-                setState(() {
-                  _isExpanded = !_isExpanded;
-                });
-              },
-            ),
-          ),
-          if (_isExpanded) _buildExpandedContent(context),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildExpandedContent(BuildContext context) {
-    return Padding(
       padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        border: Border.all(color: const Color(0xFFEEEEEE)),
+        borderRadius: BorderRadius.circular(12),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (widget.solution.avertissement != null) ...[
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: Colors.orange[50],
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.orange, width: 2),
+          Row(
+            children: [
+              const Icon(
+                Icons.build_outlined,
+                size: 18,
+                color: Color(0xFF1A237E),
               ),
-              child: Row(
-                children: [
-                  const Icon(Icons.warning_amber, color: Colors.orange),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      widget.solution.avertissement!,
-                      style: const TextStyle(color: Colors.orange, fontWeight: FontWeight.w600),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
-          ],
-          Text(
-            'Matériaux disponibles au Cameroun',
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
-          ),
-          const SizedBox(height: 8),
-          ...widget.solution.materiauxCameroun.map(
-            (materiau) => Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Icon(Icons.check_circle, size: 20, color: Colors.green),
-                  const SizedBox(width: 8),
-                  Expanded(child: Text(materiau)),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            'Étapes de réalisation',
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
-          ),
-          const SizedBox(height: 8),
-          ...widget.solution.etapes.asMap().entries.map(
-                (entry) => Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 6),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      CircleAvatar(
-                        radius: 14,
-                        backgroundColor: Theme.of(context).colorScheme.primary,
-                        child: Text(
-                          '${entry.key + 1}',
-                          style: const TextStyle(color: Colors.white, fontSize: 12),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(child: Text(entry.value)),
-                    ],
-                  ),
-                ),
-              ),
-          const SizedBox(height: 16),
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: Colors.blue[50],
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Row(
-              children: [
-                const Icon(Icons.payment, color: Colors.blue),
-                const SizedBox(width: 12),
-                Text(
-                  'Coût estimé: ${widget.solution.coutEstime}',
-                  style: const TextStyle(
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  solution.titre,
+                  style: GoogleFonts.inter(
                     fontWeight: FontWeight.bold,
                     fontSize: 15,
                   ),
                 ),
-              ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Text(
+            solution.description,
+            style: GoogleFonts.inter(
+              fontSize: 13,
+              color: Colors.grey[600],
+              height: 1.4,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'Coût estimé : ${solution.coutEstime}',
+            style: GoogleFonts.inter(
+              fontSize: 12,
+              fontWeight: FontWeight.bold,
+              color: const Color(0xFF1A237E),
             ),
           ),
         ],

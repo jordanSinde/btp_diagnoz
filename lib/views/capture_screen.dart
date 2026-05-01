@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'analysis_screen.dart';
 
 class CaptureScreen extends ConsumerStatefulWidget {
@@ -21,34 +22,10 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
   }
 
   Future<void> _checkPermissions() async {
-    final cameraStatus = await Permission.camera.status;
-    if (!cameraStatus.isGranted) {
-      await Permission.camera.request();
-    }
-
-    final locationStatus = await Permission.location.status;
-    if (!locationStatus.isGranted) {
-      await Permission.location.request();
-    }
+    await [Permission.camera, Permission.location].request();
   }
 
-  Future<void> _captureFromCamera() async {
-    final status = await Permission.camera.status;
-    if (!status.isGranted) {
-      final result = await Permission.camera.request();
-      if (!result.isGranted) {
-        _showPermissionDialog('caméra');
-        return;
-      }
-    }
-
-    final XFile? photo = await _picker.pickImage(
-      source: ImageSource.camera,
-      imageQuality: 85,
-      maxWidth: 1920,
-      maxHeight: 1920,
-    );
-
+  Future<void> _processImage(XFile? photo) async {
     if (photo != null && mounted) {
       Navigator.pushReplacement(
         context,
@@ -59,97 +36,103 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
     }
   }
 
+  Future<void> _captureFromCamera() async {
+    final XFile? photo = await _picker.pickImage(
+      source: ImageSource.camera,
+      imageQuality: 90,
+    );
+    _processImage(photo);
+  }
+
   Future<void> _selectFromGallery() async {
     final XFile? image = await _picker.pickImage(
       source: ImageSource.gallery,
-      imageQuality: 85,
-      maxWidth: 1920,
-      maxHeight: 1920,
+      imageQuality: 90,
     );
-
-    if (image != null && mounted) {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (context) => AnalysisScreen(imagePath: image.path),
-        ),
-      );
-    }
-  }
-
-  void _showPermissionDialog(String permission) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Permission requise'),
-        content: Text(
-          'L\'accès à la $permission est nécessaire pour scanner les pathologies.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Annuler'),
-          ),
-          TextButton(
-            onPressed: () {
-              Navigator.pop(context);
-              openAppSettings();
-            },
-            child: const Text('Paramètres'),
-          ),
-        ],
-      ),
-    );
+    _processImage(image);
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.white,
       appBar: AppBar(
-        title: const Text('Capture photo'),
+        backgroundColor: Colors.white,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(
+            Icons.arrow_back_ios_new,
+            size: 20,
+            color: Colors.black,
+          ),
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: Text(
+          'ACQUISITION VISUELLE',
+          style: GoogleFonts.inter(
+            fontSize: 13,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 1.5,
+          ),
+        ),
         centerTitle: true,
       ),
-      body: Center(
+      body: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 32),
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              Icons.camera_alt_outlined,
-              size: 120,
-              color: Theme.of(context).colorScheme.primary.withOpacity(0.7),
-            ),
-            const SizedBox(height: 48),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 32),
-              child: Column(
-                children: [
-                  _buildOptionButton(
-                    context,
-                    icon: Icons.photo_camera,
-                    label: 'Prendre une photo',
-                    onPressed: _captureFromCamera,
-                  ),
-                  const SizedBox(height: 16),
-                  _buildOptionButton(
-                    context,
-                    icon: Icons.photo_library,
-                    label: 'Choisir dans la galerie',
-                    onPressed: _selectFromGallery,
-                  ),
-                ],
+            const Spacer(),
+            // Zone de focus stylisée
+            Container(
+              width: 160,
+              height: 160,
+              decoration: BoxDecoration(
+                color: const Color(0xFFF8F9FB),
+                borderRadius: BorderRadius.circular(40),
+                border: Border.all(color: const Color(0xFFE0E0E0), width: 1),
+              ),
+              child: const Icon(
+                Icons.document_scanner_outlined,
+                size: 64,
+                color: Color(0xFF1A237E),
               ),
             ),
             const SizedBox(height: 48),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 48),
-              child: Text(
-                'Photographiez clairement la pathologie\n(fissure, humidité, corrosion)',
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Colors.grey[600],
-                    ),
+            Text(
+              'NOUVELLE INSPECTION',
+              style: GoogleFonts.inter(
+                fontSize: 18,
+                fontWeight: FontWeight.w900,
+                color: const Color(0xFF1A1A1A),
               ),
             ),
+            const SizedBox(height: 12),
+            Text(
+              'Veuillez capturer une image nette de la pathologie pour une analyse précise par notre IA.',
+              textAlign: TextAlign.center,
+              style: GoogleFonts.inter(
+                fontSize: 14,
+                color: Colors.grey[600],
+                height: 1.5,
+              ),
+            ),
+            const Spacer(),
+            _buildOptionButton(
+              context,
+              icon: Icons.camera_alt_outlined,
+              label: 'UTILISER L\'APPAREIL PHOTO',
+              isPrimary: true,
+              onPressed: _captureFromCamera,
+            ),
+            const SizedBox(height: 16),
+            _buildOptionButton(
+              context,
+              icon: Icons.photo_library_outlined,
+              label: 'CHOISIR DANS LA GALERIE',
+              isPrimary: false,
+              onPressed: _selectFromGallery,
+            ),
+            const SizedBox(height: 60),
           ],
         ),
       ),
@@ -160,22 +143,33 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
     BuildContext context, {
     required IconData icon,
     required String label,
+    required bool isPrimary,
     required VoidCallback onPressed,
   }) {
     return SizedBox(
       width: double.infinity,
       height: 56,
-      child: ElevatedButton.icon(
+      child: OutlinedButton.icon(
         onPressed: onPressed,
-        icon: Icon(icon, size: 28),
+        icon: Icon(icon, size: 20),
         label: Text(
           label,
-          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+          style: GoogleFonts.inter(
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 1,
+          ),
         ),
-        style: ElevatedButton.styleFrom(
+        style: OutlinedButton.styleFrom(
+          backgroundColor: isPrimary ? const Color(0xFF1A237E) : Colors.white,
+          foregroundColor: isPrimary ? Colors.white : const Color(0xFF1A1A1A),
+          side: isPrimary
+              ? BorderSide.none
+              : const BorderSide(color: Color(0xFFE0E0E0)),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
+          elevation: 0,
         ),
       ),
     );

@@ -45,5 +45,13 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>BTP Diagnoz a besoin d'accéder à votre caméra pour prendre des photos des pathologies du bâtiment.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>BTP Diagnoz a besoin d'accéder à votre galerie photo pour sélectionner des images à analyser.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>BTP Diagnoz a besoin de votre localisation pour géolocaliser les diagnostics de pathologies.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>BTP Diagnoz a besoin de votre localisation pour géolocaliser les diagnostics de pathologies.</string>
 </dict>
 </plist>

@@ -27,6 +27,27 @@ class Solution {
 
   static const List<Solution> _solutionsDatabase = [
     Solution(
+      typePathologie: TypePathologie.aucune,
+      titre: 'Maintenance préventive',
+      description:
+          'Aucune pathologie détectée. Votre surface est en bon état. Voici quelques recommandations pour maintenir cet état.',
+      materiauxCameroun: [
+        'Peinture acrylique respirante de qualité',
+        'Enduit de protection hydrofuge',
+        'Produit anti-moisissure (climat tropical)',
+      ],
+      etapes: [
+        'Inspecter régulièrement les surfaces (tous les 6 mois)',
+        'Nettoyer les murs avec un détergent doux',
+        'Appliquer une couche de peinture de protection tous les 3-4 ans',
+        'Vérifier l\'évacuation des eaux de pluie',
+        'Contrôler la ventilation des pièces',
+      ],
+      avertissement:
+          'Continuer à surveiller l\'apparition de nouveaux signes: fissures, taches d\'humidité, décollement.',
+      coutEstime: 'Entretien: 5 000 - 15 000 FCFA/an',
+    ),
+    Solution(
       typePathologie: TypePathologie.fissureStructurelle,
       titre: 'Réparation par injection de résine époxy',
       description:

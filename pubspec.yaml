@@ -45,7 +45,8 @@ dependencies:
   path_provider: ^2.1.2
 
   # AI/ML
-  tflite_flutter: ^0.11.0
+  google_generative_ai: ^0.4.6
+  flutter_dotenv: ^5.1.0
   image: ^4.1.7
 
   # Camera
@@ -102,6 +103,7 @@ flutter:
   assets:
     - assets/models/
     - assets/images/
+    - .env
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

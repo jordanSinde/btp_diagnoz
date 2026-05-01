@@ -1,4 +1,5 @@
 enum TypePathologie {
+  aucune,
   fissureStructurelle,
   humiditeAscensionnelle,
   corrosion,
@@ -16,6 +17,8 @@ enum NiveauGravite {
 extension TypePathologieExtension on TypePathologie {
   String get displayName {
     switch (this) {
+      case TypePathologie.aucune:
+        return 'Aucune Pathologie';
       case TypePathologie.fissureStructurelle:
         return 'Fissure Structurelle';
       case TypePathologie.humiditeAscensionnelle:
@@ -31,6 +34,8 @@ extension TypePathologieExtension on TypePathologie {
 
   String get description {
     switch (this) {
+      case TypePathologie.aucune:
+        return 'Aucun problème détecté sur cette surface';
       case TypePathologie.fissureStructurelle:
         return 'Fissures dans les éléments porteurs du bâtiment';
       case TypePathologie.humiditeAscensionnelle:
