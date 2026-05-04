@@ -70,7 +70,7 @@ class SolutionsScreen extends ConsumerWidget {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 20,
             offset: const Offset(0, 10),
           ),
@@ -114,6 +114,10 @@ class SolutionsScreen extends ConsumerWidget {
               height: 1.5,
             ),
           ),
+          if (diagnostic.descriptionIA != null && diagnostic.descriptionIA!.isNotEmpty) ...[
+            const SizedBox(height: 20),
+            _buildIAAnalysisCard(),
+          ],
           const SizedBox(height: 24),
           _buildDetailGrid(),
         ],
@@ -135,6 +139,57 @@ class SolutionsScreen extends ConsumerWidget {
           fontSize: 10,
           fontWeight: FontWeight.bold,
         ),
+      ),
+    );
+  }
+
+  Widget _buildIAAnalysisCard() {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF0F4FF),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFF1A237E).withValues(alpha: 0.1)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF1A237E),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Icon(
+                  Icons.psychology_outlined,
+                  color: Colors.white,
+                  size: 20,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Text(
+                'ANALYSE DÉTAILLÉE PAR IA',
+                style: GoogleFonts.inter(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 1.2,
+                  color: const Color(0xFF1A237E),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Text(
+            diagnostic.descriptionIA!,
+            style: GoogleFonts.inter(
+              fontSize: 13,
+              color: const Color(0xFF1A1A1A),
+              height: 1.6,
+            ),
+          ),
+        ],
       ),
     );
   }

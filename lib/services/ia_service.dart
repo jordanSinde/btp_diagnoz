@@ -180,14 +180,21 @@ Vous êtes un expert en pathologies du bâtiment (BTP). Analysez cette image et 
 3. Si pathologie détectée, identifiez son type parmi les 5 types de pathologies (1-5)
 4. Évaluez le niveau de gravité en fonction de l'étendue et de la criticité
 5. Estimez votre niveau de confiance (0.0 à 1.0)
-6. Fournissez une description détaillée de ce que vous observez
+6. Fournissez une description TRÈS DÉTAILLÉE incluant:
+   - Les caractéristiques visuelles observées (couleur, texture, forme, taille)
+   - L'étendue et la localisation précise du problème sur la surface
+   - Les signes secondaires ou symptômes associés
+   - Les causes probables basées sur les observations
+   - L'impact potentiel sur la structure
+   - Les risques associés si non traité
+   - Des recommandations spécifiques pour le traitement
 
 **Format de réponse STRICT (JSON) :**
 {
   "typePathologie": "aucune|fissureStructurelle|humiditeAscensionnelle|corrosion|effritement|decollement|imageNonPertinente",
   "niveauGravite": "faible|moyen|eleve|critique",
   "confiance": 0.85,
-  "description": "Description détaillée de ce que vous observez. Si imageNonPertinente, expliquez ce que montre l'image. Si aucune pathologie, décrivez l'état général de la surface."
+  "description": "Description TRÈS DÉTAILLÉE et TECHNIQUE de ce que vous observez. Pour chaque pathologie, incluez: les caractéristiques visuelles, l'étendue, les causes probables, l'impact potentiel, les risques si non traité, et les recommandations. Minimum 5-6 phrases complètes et détaillées. Si imageNonPertinente, expliquez ce que montre l'image. Si aucune pathologie, décrivez en détail l'état général de la surface et confirmez qu'elle est saine."
 }
 
 IMPORTANT: Répondez UNIQUEMENT avec le JSON, sans texte supplémentaire avant ou après.

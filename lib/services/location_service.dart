@@ -1,5 +1,6 @@
 import 'package:geolocator/geolocator.dart';
 import 'package:geocoding/geocoding.dart';
+import 'logger_service.dart';
 
 class LocationData {
   final double latitude;
@@ -14,6 +15,10 @@ class LocationData {
 }
 
 class LocationService {
+  final LoggerService? logger;
+
+  LocationService({this.logger});
+
   Future<LocationData> getCurrentLocation() async {
     bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!serviceEnabled) {
@@ -33,9 +38,16 @@ class LocationService {
     }
 
     try {
+      // Utilise une précision élevée pour obtenir les coordonnées les plus exactes
       Position position = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.medium,
-        timeLimit: const Duration(seconds: 10),
+        desiredAccuracy: LocationAccuracy.high,
+        timeLimit: const Duration(seconds: 15),
+      );
+
+      // Vérifie la précision obtenue
+      await logger?.info(
+        'Position obtenue - Lat: ${position.latitude}, Long: ${position.longitude}, Précision: ${position.accuracy}m',
+        category: 'LOCATION_SERVICE',
       );
 
       String ville = await _getCityName(position.latitude, position.longitude);
@@ -46,13 +58,18 @@ class LocationService {
         ville: ville,
       );
     } catch (e) {
-      print('Erreur localisation: $e');
+      await logger?.logError(
+        'Erreur lors de la récupération de la localisation',
+        category: 'LOCATION_SERVICE',
+        error: e,
+      );
       return _getDefaultCameroonLocation();
     }
   }
 
   Future<String> _getCityName(double latitude, double longitude) async {
     try {
+      // Utilise le geocoding inversé pour obtenir le nom de la ville
       List<Placemark> placemarks = await placemarkFromCoordinates(
         latitude,
         longitude,
@@ -60,15 +77,41 @@ class LocationService {
 
       if (placemarks.isNotEmpty) {
         Placemark place = placemarks.first;
-        return place.locality ??
-               place.subAdministrativeArea ??
-               _getCameroonCityFromCoordinates(latitude, longitude);
+
+        // Log pour déboguer
+        await logger?.debug(
+          'Geocoding - Ville: ${place.locality}, Sous-admin: ${place.subAdministrativeArea}, Admin: ${place.administrativeArea}',
+          category: 'LOCATION_SERVICE',
+        );
+
+        // Priorise locality, puis subAdministrativeArea, puis administrativeArea
+        String? ville = place.locality ??
+                       place.subAdministrativeArea ??
+                       place.administrativeArea;
+
+        if (ville != null && ville.isNotEmpty) {
+          await logger?.info(
+            'Ville trouvée par geocoding: $ville',
+            category: 'LOCATION_SERVICE',
+          );
+          return ville;
+        }
       }
     } catch (e) {
-      print('Erreur geocoding: $e');
+      await logger?.logError(
+        'Erreur lors du geocoding',
+        category: 'LOCATION_SERVICE',
+        error: e,
+      );
     }
 
-    return _getCameroonCityFromCoordinates(latitude, longitude);
+    // Si le geocoding échoue, utilise le calcul de proximité
+    String ville = _getCameroonCityFromCoordinates(latitude, longitude);
+    await logger?.info(
+      'Ville trouvée par proximité: $ville',
+      category: 'LOCATION_SERVICE',
+    );
+    return ville;
   }
 
   String _getCameroonCityFromCoordinates(double lat, double lon) {

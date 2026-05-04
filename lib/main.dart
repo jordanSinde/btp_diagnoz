@@ -8,7 +8,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'config/theme.dart';
 import 'views/splash_screen.dart';
 import 'services/logger_service.dart';
-import 'widgets/floating_logs_button.dart';
+// import 'widgets/floating_logs_button.dart'; // Import commenté (bouton de debug)
 
 void main() async {
   await runZonedGuarded(
@@ -79,7 +79,7 @@ class MyApp extends ConsumerWidget {
         return Stack(
           children: [
             child ?? const SizedBox.shrink(),
-            const FloatingLogsButton(),
+            // const FloatingLogsButton(), // Bouton de debug commenté
           ],
         );
       },

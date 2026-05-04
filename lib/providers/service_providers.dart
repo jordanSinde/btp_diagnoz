@@ -18,7 +18,8 @@ final iaServiceProvider = Provider<IAService>((ref) {
 });
 
 final locationServiceProvider = Provider<LocationService>((ref) {
-  return LocationService();
+  final logger = ref.watch(loggerServiceProvider);
+  return LocationService(logger: logger);
 });
 
 final databaseServiceProvider = Provider<DatabaseService>((ref) {
